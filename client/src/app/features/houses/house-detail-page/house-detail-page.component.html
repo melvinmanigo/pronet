@@ -1,0 +1,91 @@
+<section class="page">
+  <a class="back" routerLink="/houses">‹ Back to houses</a>
+
+  <div class="state state--loading" *ngIf="loading$ | async">
+    <span class="spinner" aria-hidden="true"></span>
+    Loading house…
+  </div>
+
+  <div class="state state--error" *ngIf="error$ | async as err">{{ err }}</div>
+
+  <article *ngIf="(house$ | async) as house" class="house">
+    <ng-container *ngIf="(isFavorite$ | async) as favRaw; else notFav">
+      <ng-container *ngTemplateOutlet="header; context: { $implicit: house, fav: true }"></ng-container>
+    </ng-container>
+    <ng-template #notFav>
+      <ng-container *ngTemplateOutlet="header; context: { $implicit: house, fav: false }"></ng-container>
+    </ng-template>
+
+    <ng-template #header let-house let-fav="fav">
+      <header class="house__header">
+        <div>
+          <h1 class="house__name">{{ house.name || ('House #' + house.id) }}</h1>
+          <p class="house__region" *ngIf="house.region">{{ house.region }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn"
+          [class.btn--primary]="!fav"
+          [class.btn--danger]="fav"
+          (click)="toggleFavorite(house, fav)"
+        >
+          {{ fav ? '★ Remove favorite' : '☆ Add to favorites' }}
+        </button>
+      </header>
+    </ng-template>
+
+    <p class="house__words" *ngIf="house.words">"{{ house.words }}"</p>
+
+    <dl class="house__facts">
+      <ng-container *ngIf="house.coatOfArms">
+        <dt>Coat of arms</dt>
+        <dd>{{ house.coatOfArms }}</dd>
+      </ng-container>
+      <ng-container *ngIf="house.founded">
+        <dt>Founded</dt>
+        <dd>{{ house.founded }}</dd>
+      </ng-container>
+      <ng-container *ngIf="house.founder">
+        <dt>Founder</dt>
+        <dd>{{ house.founder }}</dd>
+      </ng-container>
+      <ng-container *ngIf="house.diedOut">
+        <dt>Died out</dt>
+        <dd>{{ house.diedOut }}</dd>
+      </ng-container>
+      <ng-container *ngIf="house.overlord">
+        <dt>Overlord</dt>
+        <dd>{{ house.overlord }}</dd>
+      </ng-container>
+      <ng-container *ngIf="house.currentLord">
+        <dt>Current lord</dt>
+        <dd>{{ house.currentLord }}</dd>
+      </ng-container>
+      <ng-container *ngIf="house.heir">
+        <dt>Heir</dt>
+        <dd>{{ house.heir }}</dd>
+      </ng-container>
+    </dl>
+
+    <section class="house__list" *ngIf="hasItems(house.titles)">
+      <h2>Titles</h2>
+      <ul>
+        <li *ngFor="let t of house.titles">{{ t }}</li>
+      </ul>
+    </section>
+
+    <section class="house__list" *ngIf="hasItems(house.seats)">
+      <h2>Seats</h2>
+      <ul>
+        <li *ngFor="let s of house.seats">{{ s }}</li>
+      </ul>
+    </section>
+
+    <section class="house__list" *ngIf="hasItems(house.ancestralWeapons)">
+      <h2>Ancestral weapons</h2>
+      <ul>
+        <li *ngFor="let w of house.ancestralWeapons">{{ w }}</li>
+      </ul>
+    </section>
+  </article>
+</section>

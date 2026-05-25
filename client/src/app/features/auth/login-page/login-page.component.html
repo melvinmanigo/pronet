@@ -1,0 +1,57 @@
+<section class="auth">
+  <div class="auth__card">
+    <h1 class="auth__title">Welcome back</h1>
+    <p class="auth__subtitle">Sign in to manage your favorite houses.</p>
+
+    <div class="alert alert--error" *ngIf="error$ | async as err">{{ err }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+          [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
+        />
+        <span
+          class="field__error"
+          *ngIf="form.controls.email.touched && form.controls.email.invalid"
+        >
+          Enter a valid email address.
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          formControlName="password"
+          [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+        />
+        <span
+          class="field__error"
+          *ngIf="form.controls.password.touched && form.controls.password.errors?.['required']"
+        >
+          Password is required.
+        </span>
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn--primary btn--block"
+        [disabled]="loading$ | async"
+      >
+        {{ (loading$ | async) ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <p class="auth__footer">
+      Don't have an account?
+      <a routerLink="/register">Create one</a>
+    </p>
+  </div>
+</section>

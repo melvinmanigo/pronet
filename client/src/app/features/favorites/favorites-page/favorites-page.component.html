@@ -1,0 +1,45 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Your favorite houses</h1>
+      <p class="page__lede">Manage the houses you've bookmarked.</p>
+    </div>
+  </header>
+
+  <div class="state state--loading" *ngIf="loading$ | async">
+    <span class="spinner" aria-hidden="true"></span>
+    Loading favorites…
+  </div>
+
+  <div class="state state--error" *ngIf="error$ | async as err">{{ err }}</div>
+
+  <ng-container *ngIf="(favorites$ | async) as favorites">
+    <p
+      class="state state--empty"
+      *ngIf="(loaded$ | async) && favorites.length === 0 && !(loading$ | async)"
+    >
+      No favorites yet —
+      <a routerLink="/houses">browse the houses</a>
+      and tap the star to save one.
+    </p>
+
+    <ul class="cards" *ngIf="favorites.length > 0">
+      <li *ngFor="let fav of favorites; trackBy: trackById" class="card">
+        <a class="card__link" [routerLink]="['/houses', fav.id]">
+          <h2 class="card__title">{{ fav.name }}</h2>
+          <p class="card__meta" *ngIf="fav.addedAt">
+            Added {{ fav.addedAt | date: 'mediumDate' }}
+          </p>
+        </a>
+        <button
+          type="button"
+          class="card__remove"
+          [disabled]="isPending(fav.id, (pending$ | async))"
+          (click)="remove(fav.id)"
+        >
+          Remove
+        </button>
+      </li>
+    </ul>
+  </ng-container>
+</section>

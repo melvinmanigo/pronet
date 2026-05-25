@@ -1,0 +1,90 @@
+<section class="auth">
+  <div class="auth__card">
+    <h1 class="auth__title">Create your account</h1>
+    <p class="auth__subtitle">Save the houses you love. No credit card required.</p>
+
+    <div
+      class="alert alert--error"
+      *ngIf="(error$ | async) as err"
+      [hidden]="(errorField$ | async) && (errorField$ | async) !== 'form'"
+    >
+      {{ err }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="name">Full name</label>
+        <input
+          id="name"
+          type="text"
+          autocomplete="name"
+          formControlName="name"
+          [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched"
+        />
+        <span
+          class="field__error"
+          *ngIf="form.controls.name.touched && form.controls.name.invalid"
+        >
+          Please enter your name.
+        </span>
+        <span class="field__error" *ngIf="(errorField$ | async) === 'name'">
+          {{ error$ | async }}
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+          [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
+        />
+        <span
+          class="field__error"
+          *ngIf="form.controls.email.touched && form.controls.email.invalid"
+        >
+          Enter a valid email address.
+        </span>
+        <span class="field__error" *ngIf="(errorField$ | async) === 'email'">
+          {{ error$ | async }}
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="new-password"
+          formControlName="password"
+          [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+        />
+        <span class="field__hint">Must be at least 8 characters.</span>
+        <span
+          class="field__error"
+          *ngIf="form.controls.password.touched && form.controls.password.invalid"
+        >
+          Password must be at least 8 characters.
+        </span>
+        <span class="field__error" *ngIf="(errorField$ | async) === 'password'">
+          {{ error$ | async }}
+        </span>
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn--primary btn--block"
+        [disabled]="loading$ | async"
+      >
+        {{ (loading$ | async) ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="auth__footer">
+      Already have an account?
+      <a routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</section>

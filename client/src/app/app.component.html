@@ -1,0 +1,52 @@
+<header class="shell__header">
+  <div class="shell__bar">
+    <a routerLink="/" class="shell__brand"></a>
+
+    <button
+      type="button"
+      class="shell__menu-btn"
+      [attr.aria-expanded]="navOpen"
+      aria-controls="primary-nav"
+      aria-label="Toggle menu"
+      (click)="toggleNav()"
+    >
+      <span class="shell__menu-icon" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+    </button>
+
+    <nav
+      id="primary-nav"
+      class="shell__nav"
+      [class.is-open]="navOpen"
+      aria-label="Primary"
+    >
+      <a routerLink="/houses" routerLinkActive="is-active">Houses</a>
+      <a
+        routerLink="/favorites"
+        routerLinkActive="is-active"
+        *ngIf="isAuthenticated$ | async"
+      >
+        Favorites
+      </a>
+
+      <ng-container *ngIf="(isAuthenticated$ | async); else guestActions">
+        <span class="shell__user" *ngIf="user$ | async as u">Hi, {{ u.name }}</span>
+        <button type="button" class="btn btn--ghost shell__logout" (click)="logout()">
+          Sign out
+        </button>
+      </ng-container>
+
+      <ng-template #guestActions>
+        <a routerLink="/login" routerLinkActive="is-active">Sign in</a>
+        <a routerLink="/register" class="btn btn--primary shell__cta">
+          Get started
+        </a>
+      </ng-template>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>

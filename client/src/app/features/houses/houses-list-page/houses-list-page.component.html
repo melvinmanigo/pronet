@@ -1,0 +1,94 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <h1 class="page__title">Houses of Westeros</h1>
+      <p class="page__lede">
+        Browse the great and minor houses from An API of Ice and Fire.
+      </p>
+    </div>
+    <div class="search">
+      <label for="search" class="visually-hidden">Search houses</label>
+      <input
+        id="search"
+        type="search"
+        placeholder="Search by name, region, or words…"
+        [formControl]="searchControl"
+        autocomplete="off"
+      />
+    </div>
+  </header>
+
+  <p
+    class="page__meta"
+    *ngIf="(loaded$ | async) && !(loading$ | async)"
+  >
+    Showing
+    <strong>{{ (count$ | async) ?? 0 }}</strong>
+    {{ ((count$ | async) ?? 0) === 1 ? 'house' : 'houses' }}
+    <span *ngIf="(searchTerm$ | async) as term"> for "{{ term }}"</span>
+  </p>
+
+  <div class="state state--loading" *ngIf="loading$ | async">
+    <span class="spinner" aria-hidden="true"></span>
+    Loading houses…
+  </div>
+
+  <div class="state state--error" *ngIf="error$ | async as err">{{ err }}</div>
+
+  <ul
+    class="cards"
+    *ngIf="(houses$ | async) as houses; else emptyState"
+    [hidden]="houses.length === 0"
+  >
+    <li *ngFor="let house of houses; trackBy: trackByHouse" class="card">
+      <a class="card__link" [routerLink]="['/houses', house.id]">
+        <h2 class="card__title">{{ house.name || ('House #' + house.id) }}</h2>
+        <p class="card__region" *ngIf="house.region">{{ house.region }}</p>
+        <p class="card__words" *ngIf="house.words">"{{ house.words }}"</p>
+      </a>
+      <button
+        type="button"
+        class="card__fav"
+        [class.is-active]="isFavorite(house.id)"
+        [attr.aria-pressed]="isFavorite(house.id)"
+        [attr.aria-label]="
+          isFavorite(house.id) ? 'Remove from favorites' : 'Add to favorites'
+        "
+        (click)="toggleFavorite(house, $event)"
+      >
+        <span aria-hidden="true">{{ isFavorite(house.id) ? '★' : '☆' }}</span>
+      </button>
+    </li>
+  </ul>
+
+  <ng-template #emptyState>
+    <p
+      class="state state--empty"
+      *ngIf="(loaded$ | async) && !(loading$ | async) && ((count$ | async) ?? 0) === 0"
+    >
+      No houses match your search.
+    </p>
+  </ng-template>
+
+  <nav class="pagination" *ngIf="totalPages() > 1" aria-label="Pagination">
+    <button
+      type="button"
+      class="btn btn--ghost"
+      (click)="prevPage()"
+      [disabled]="page() === 1"
+    >
+      ‹ Previous
+    </button>
+    <span class="pagination__info">
+      Page <strong>{{ page() }}</strong> of {{ totalPages() }}
+    </span>
+    <button
+      type="button"
+      class="btn btn--ghost"
+      (click)="nextPage()"
+      [disabled]="page() === totalPages()"
+    >
+      Next ›
+    </button>
+  </nav>
+</section>
